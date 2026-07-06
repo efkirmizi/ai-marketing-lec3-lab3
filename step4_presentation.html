@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3 — Why RAG Matters (Step 4 Presentation)</title>
+<style>
+  body { margin:0; padding:28px 16px; background:#f1f5f9; }
+  #ragDeck, #ragDeck * { box-sizing: border-box; }
+  #ragDeck {
+    --rd-ink:#0f172a; --rd-sub:#475569; --rd-line:#e2e8f0; --rd-surface:#ffffff;
+    --rd-navy:#1e3a8a; --rd-blue:#2563eb; --rd-good:#16a34a; --rd-goodbg:#f0fdf4;
+    --rd-bad:#dc2626; --rd-badbg:#fef2f2;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--rd-ink); max-width: 820px; margin: 0 auto;
+  }
+  #ragDeck .rd-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); border:0; }
+  #ragDeck .rd-stage { position:relative; width:100%; aspect-ratio:16/9; background:var(--rd-surface);
+    border:1px solid var(--rd-line); border-radius:14px; overflow:hidden; box-shadow:0 1px 4px rgba(15,23,42,.09); }
+  #ragDeck .rd-slide { position:absolute; inset:0; padding:24px 34px; display:none; flex-direction:column; }
+  #ragDeck .rd-slide.active { display:flex; }
+  #ragDeck .rd-chip { align-self:flex-start; background:var(--rd-navy); color:#fff; font-size:11px; font-weight:700;
+    letter-spacing:.05em; text-transform:uppercase; padding:5px 11px; border-radius:6px; }
+  #ragDeck .rd-title { font-size:26px; font-weight:800; line-height:1.15; margin:12px 0 5px; letter-spacing:-.01em; }
+  #ragDeck .rd-core { font-size:14.5px; color:var(--rd-sub); font-weight:600; margin:0 0 12px; }
+  #ragDeck .rd-core b { color:var(--rd-blue); font-weight:800; }
+  #ragDeck .rd-fill { flex:1; display:flex; flex-direction:column; justify-content:center; }
+  #ragDeck .rd-vs { display:flex; align-items:center; justify-content:center; gap:16px; }
+  #ragDeck .rd-vscard { flex:1; max-width:250px; border-radius:12px; padding:18px; text-align:center; border:1.5px solid; }
+  #ragDeck .rd-vsbad { background:var(--rd-badbg); border-color:#fecaca; }
+  #ragDeck .rd-vsgood { background:var(--rd-goodbg); border-color:#bbf7d0; }
+  #ragDeck .rd-vsicon { font-size:34px; line-height:1; }
+  #ragDeck .rd-vsh { font-size:16px; font-weight:800; margin-top:8px; }
+  #ragDeck .rd-vsp { font-size:12.5px; color:var(--rd-sub); margin-top:2px; }
+  #ragDeck .rd-vsmid { font-weight:800; color:#94a3b8; font-size:14px; }
+  #ragDeck .rd-chat { display:flex; flex-direction:column; gap:10px; }
+  #ragDeck .rd-q { align-self:flex-start; background:#f1f5f9; border-radius:10px 10px 10px 2px; padding:10px 14px; font-size:13.5px; font-weight:600; max-width:80%; }
+  #ragDeck .rd-a { align-self:flex-end; background:var(--rd-badbg); border:1px solid #fecaca; border-radius:10px 10px 2px 10px; padding:12px 14px; font-size:13.5px; max-width:88%; }
+  #ragDeck .rd-a b { color:var(--rd-bad); }
+  #ragDeck .rd-flag { margin-top:8px; font-size:12px; font-weight:700; color:var(--rd-bad); border-top:1px dashed #fca5a5; padding-top:6px; }
+  #ragDeck .rd-ba { display:flex; align-items:stretch; gap:12px; }
+  #ragDeck .rd-bacol { flex:1; border-radius:12px; padding:14px 16px; border:1.5px solid; display:flex; flex-direction:column; gap:6px; }
+  #ragDeck .rd-babad { background:var(--rd-badbg); border-color:#fecaca; }
+  #ragDeck .rd-bagood { background:var(--rd-goodbg); border-color:#bbf7d0; }
+  #ragDeck .rd-bahdr { font-weight:800; font-size:13.5px; }
+  #ragDeck .rd-babad .rd-bahdr { color:var(--rd-bad); }
+  #ragDeck .rd-bagood .rd-bahdr { color:var(--rd-good); }
+  #ragDeck .rd-bacol p { margin:0; font-size:13px; line-height:1.4; }
+  #ragDeck .rd-bacol p b { color:var(--rd-ink); }
+  #ragDeck .rd-batag { margin-top:auto; font-size:11px; font-weight:700; color:var(--rd-sub); text-transform:uppercase; letter-spacing:.03em; }
+  #ragDeck .rd-baarrow { align-self:center; color:#94a3b8; font-weight:800; font-size:20px; }
+  #ragDeck .rd-legend { display:flex; gap:18px; font-size:12px; font-weight:700; color:var(--rd-sub); margin-bottom:10px; }
+  #ragDeck .rd-legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:middle; }
+  #ragDeck .rd-swbad { background:var(--rd-bad); } #ragDeck .rd-swgood { background:var(--rd-good); }
+  #ragDeck .rd-bgroup { margin-bottom:11px; }
+  #ragDeck .rd-blabel { font-size:12.5px; font-weight:700; margin-bottom:3px; }
+  #ragDeck .rd-btrack { background:#f1f5f9; border-radius:5px; height:15px; margin-bottom:3px; overflow:hidden; }
+  #ragDeck .rd-bar { height:100%; border-radius:5px; display:flex; align-items:center; justify-content:flex-end;
+    color:#fff; font-size:10px; font-weight:800; padding-right:6px; min-width:26px; transition:width .5s ease; }
+  #ragDeck .rd-barbad { background:var(--rd-bad); } #ragDeck .rd-bargood { background:var(--rd-good); }
+  #ragDeck .rd-check { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:9px 16px; }
+  #ragDeck .rd-check li { font-size:14px; font-weight:600; padding-left:26px; position:relative; }
+  #ragDeck .rd-check li::before { content:"✓"; position:absolute; left:0; top:-1px; color:var(--rd-good); font-weight:900;
+    background:var(--rd-goodbg); border:1px solid #bbf7d0; width:19px; height:19px; border-radius:5px; text-align:center; line-height:18px; font-size:12px; }
+  #ragDeck .rd-bottom { margin-top:16px; background:#eff6ff; border-left:4px solid var(--rd-blue); border-radius:0 8px 8px 0;
+    padding:10px 14px; font-size:13.5px; font-weight:600; color:#1e3a8a; }
+  #ragDeck .rd-bottom b { color:var(--rd-blue); }
+  #ragDeck .rd-foot { position:absolute; bottom:12px; right:16px; font-size:10.5px; color:#cbd5e1; font-weight:700; letter-spacing:.03em; }
+  #ragDeck .rd-controls { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:14px; }
+  #ragDeck .rd-btn { background:var(--rd-navy); color:#fff; border:0; border-radius:8px; padding:7px 15px; font-size:13px; font-weight:700; cursor:pointer; }
+  #ragDeck .rd-btn:hover { background:#172a63; }
+  #ragDeck .rd-dots { display:flex; gap:7px; }
+  #ragDeck .rd-dot { width:9px; height:9px; border-radius:50%; background:#cbd5e1; border:0; padding:0; cursor:pointer; }
+  #ragDeck .rd-dot.on { background:var(--rd-blue); transform:scale(1.25); }
+  #ragDeck .rd-count { font-size:12.5px; font-weight:700; color:var(--rd-sub); min-width:44px; text-align:right; }
+</style>
+</head>
+<body>
+<div id="ragDeck">
+  <h2 class="rd-sr">A five-slide presentation on why enterprise AI needs document grounding (RAG): the title, the baseline hallucination problem, the grounded fix, a scorecard comparison, and the enterprise takeaway.</h2>
+  <div class="rd-stage">
+    <section class="rd-slide active">
+      <span class="rd-chip">AI Marketing · Unit 04 · Lab 3</span>
+      <div class="rd-title">Grounding AI in Your Documents</div>
+      <div class="rd-core">Why <b>RAG</b> matters — AI is only trustworthy when it answers from <b>your</b> sources.</div>
+      <div class="rd-fill">
+        <div class="rd-vs">
+          <div class="rd-vscard rd-vsbad"><div class="rd-vsicon">🧠</div><div class="rd-vsh">Model memory</div><div class="rd-vsp">Confident guesses</div></div>
+          <div class="rd-vsmid">vs</div>
+          <div class="rd-vscard rd-vsgood"><div class="rd-vsicon">📄</div><div class="rd-vsh">Your documents</div><div class="rd-vsp">Verifiable answers</div></div>
+        </div>
+      </div>
+      <div class="rd-foot">RAG = Retrieval-Augmented Generation</div>
+    </section>
+    <section class="rd-slide">
+      <span class="rd-chip">Step 1 · No documents</span>
+      <div class="rd-title">The Baseline Problem</div>
+      <div class="rd-core">Context-free AI is fluent — and will <b>invent specifics</b>.</div>
+      <div class="rd-fill">
+        <div class="rd-chat">
+          <div class="rd-q">Q: "If I cancel after 20 days, do I get a refund?"</div>
+          <div class="rd-a">"Most SaaS tools offer a <b>30-day money-back guarantee</b> and will <b>prorate</b> your refund for the unused days…"
+            <div class="rd-flag">⚠ Fabricated — no source. The real policy is 14 days, no proration.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="rd-slide">
+      <span class="rd-chip">Step 2 · With documents (RAG)</span>
+      <div class="rd-title">The Fix: Grounded Answers</div>
+      <div class="rd-core">Same question — now <b>exact and cited</b>.</div>
+      <div class="rd-fill">
+        <div class="rd-ba">
+          <div class="rd-bacol rd-babad"><div class="rd-bahdr">✗ Without documents</div><p>"30-day guarantee, refund prorated for the unused days."</p><div class="rd-batag">Confident · wrong · unverifiable</div></div>
+          <div class="rd-baarrow">→</div>
+          <div class="rd-bacol rd-bagood"><div class="rd-bahdr">✓ With documents</div><p>"Refunds only within <b>14 days</b>. Day 20 → <b>no refund</b>; access runs to end of cycle."</p><div class="rd-batag">Source: Doc 2 · §1–2</div></div>
+        </div>
+      </div>
+    </section>
+    <section class="rd-slide">
+      <span class="rd-chip">Step 3 · Compare</span>
+      <div class="rd-title">The Scorecard</div>
+      <div class="rd-core">Same confidence, <b>very different correctness</b>.</div>
+      <div class="rd-fill">
+        <div class="rd-legend"><span><i class="rd-sw rd-swbad"></i>No documents</span><span><i class="rd-sw rd-swgood"></i>With documents</span></div>
+        <div class="rd-bars">
+          <div class="rd-bgroup"><div class="rd-blabel">Accuracy</div><div class="rd-btrack"><div class="rd-bar rd-barbad" style="width:20%">20%</div></div><div class="rd-btrack"><div class="rd-bar rd-bargood" style="width:95%">95%</div></div></div>
+          <div class="rd-bgroup"><div class="rd-blabel">Specificity</div><div class="rd-btrack"><div class="rd-bar rd-barbad" style="width:30%">30%</div></div><div class="rd-btrack"><div class="rd-bar rd-bargood" style="width:95%">95%</div></div></div>
+          <div class="rd-bgroup"><div class="rd-blabel">Grounding</div><div class="rd-btrack"><div class="rd-bar rd-barbad" style="width:5%">0%</div></div><div class="rd-btrack"><div class="rd-bar rd-bargood" style="width:100%">100%</div></div></div>
+          <div class="rd-bgroup"><div class="rd-blabel">Trustworthiness</div><div class="rd-btrack"><div class="rd-bar rd-barbad" style="width:20%">20%</div></div><div class="rd-btrack"><div class="rd-bar rd-bargood" style="width:90%">90%</div></div></div>
+        </div>
+      </div>
+    </section>
+    <section class="rd-slide">
+      <span class="rd-chip">Enterprise takeaway</span>
+      <div class="rd-title">If they'll act on it, ground it.</div>
+      <div class="rd-core">An ungrounded answer carries the <b>same confidence whether right or wrong</b>.</div>
+      <div class="rd-fill">
+        <ul class="rd-check">
+          <li>Pricing &amp; quotes</li>
+          <li>Refund &amp; policy terms</li>
+          <li>SLA &amp; uptime commitments</li>
+          <li>Compliance answers</li>
+        </ul>
+        <div class="rd-bottom">RAG turns a plausible guess into a <b>verifiable, cited</b> answer.</div>
+      </div>
+    </section>
+  </div>
+  <div class="rd-controls">
+    <button class="rd-btn" data-prev>‹ Prev</button>
+    <div class="rd-dots"><button class="rd-dot on"></button><button class="rd-dot"></button><button class="rd-dot"></button><button class="rd-dot"></button><button class="rd-dot"></button></div>
+    <button class="rd-btn" data-next>Next ›</button>
+    <span class="rd-count"><span id="rdNow">1</span> / 5</span>
+  </div>
+</div>
+<script>
+(function(){
+  var root = document.getElementById('ragDeck');
+  if(!root) return;
+  var slides = root.querySelectorAll('.rd-slide');
+  var dots = root.querySelectorAll('.rd-dot');
+  var now = root.querySelector('#rdNow');
+  var i = 0;
+  function show(n){
+    i = (n + slides.length) % slides.length;
+    slides.forEach(function(s,x){ s.classList.toggle('active', x===i); });
+    dots.forEach(function(d,x){ d.classList.toggle('on', x===i); });
+    if(now) now.textContent = i+1;
+  }
+  root.querySelector('[data-prev]').addEventListener('click', function(){ show(i-1); });
+  root.querySelector('[data-next]').addEventListener('click', function(){ show(i+1); });
+  dots.forEach(function(d,x){ d.addEventListener('click', function(){ show(x); }); });
+  root.setAttribute('tabindex','0');
+  root.addEventListener('keydown', function(e){
+    if(e.key==='ArrowLeft'){ show(i-1); } else if(e.key==='ArrowRight'){ show(i+1); }
+  });
+  show(0);
+})();
+</script>
+</body>
+</html>
